@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 
@@ -37,3 +38,16 @@ def test_real_tool_call(fixtures, tmp_path):
     assert result["success"] is True
     assert result["output_path"] == str(output.resolve())
     assert output.exists()
+
+
+def test_doctor(tmp_path):
+    (tmp_path / ".cache").mkdir()
+    environment = {**os.environ, "HOME": str(tmp_path)}
+    process = subprocess.run(
+        [sys.executable, "-m", "truepng.cli", "doctor"],
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+    assert process.returncode == 0
+    assert "Success: True" in process.stdout

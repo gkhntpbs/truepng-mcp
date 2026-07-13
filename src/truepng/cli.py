@@ -33,6 +33,8 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _doctor() -> dict:
+    os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
+    os.environ.setdefault("NUMBA_CACHE_DIR", str(Path.home() / ".cache" / "truepng-mcp" / "numba"))
     checks = {
         "executable": bool(Path(sys.argv[0]).exists()),
         "python": sys.version_info[:2] >= (3, 11),

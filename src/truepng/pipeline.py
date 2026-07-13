@@ -55,6 +55,7 @@ def _run_ai(source: Path, target: Path, model: str) -> None:
         "ORT_NUM_THREADS": "1",
         "U2NET_HOME": str(Path.home() / ".cache" / "truepng-mcp"),
         "NUMBA_CACHE_DIR": str(Path.home() / ".cache" / "truepng-mcp" / "numba"),
+        "NUMBA_DISABLE_JIT": "1",
     })
     command = [sys.executable, "-m", "truepng.ai_worker", str(source), str(target), model]
     with tempfile.TemporaryFile(mode="w+") as stdout_file, tempfile.TemporaryFile(mode="w+") as stderr_file:
