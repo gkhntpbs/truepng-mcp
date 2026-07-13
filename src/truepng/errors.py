@@ -1,0 +1,3 @@
+class TruePNGError(Exception):
+    pass
+
