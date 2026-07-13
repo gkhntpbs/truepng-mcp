@@ -1,5 +1,7 @@
 # Architecture
 
+The primary input is a flattened RGB image containing a painted transparency checkerboard. The primary output is a same-size RGBA PNG where that checkerboard has been reconstructed as real alpha transparency. The project is not designed as a generic file-format conversion utility.
+
 The package has four execution routes:
 
 1. Existing used alpha is sanitized and written directly.
@@ -12,4 +14,3 @@ The CLI and MCP server call the same pipeline. MCP uses newline-delimited JSON-R
 Writes use a same-directory temporary PNG followed by atomic replacement. Inputs and outputs are resolved to absolute paths, same-file writes and symlink outputs are rejected, and output dimensions are verified.
 
 The checker design provenance and exact upstream revision are recorded in [UPSTREAM.md](UPSTREAM.md).
-

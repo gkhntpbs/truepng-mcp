@@ -11,7 +11,7 @@ from .pipeline import convert
 TOOLS = [
     {
         "name": "image_to_true_png",
-        "description": "Convert a local image to a validated RGBA PNG with real transparency.",
+        "description": "Recover real alpha transparency from a local image flattened onto a fake PNG checkerboard and write a validated RGBA PNG.",
         "inputSchema": {
             "type": "object",
             "properties": {

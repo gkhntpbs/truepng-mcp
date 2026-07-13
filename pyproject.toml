@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "truepng-mcp"
 version = "1.0.0"
-description = "Low-memory checkerboard transparency recovery CLI and MCP server"
+description = "Recover real PNG transparency from images flattened onto fake checkerboards"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { file = "LICENSE" }

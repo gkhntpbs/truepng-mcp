@@ -1,20 +1,29 @@
 # truepng-mcp
 
-Low-memory fake-checkerboard removal for agents and the command line.
+Turn painted transparency checkerboards into real PNG alpha.
 
-`truepng` converts PNG, JPEG, and WebP images into validated RGBA PNG files with real transparency. It provides an on-demand CLI and a standard MCP stdio server for macOS. It never installs a daemon, HTTP server, login item, or background service.
+`truepng-mcp` is built for images that look transparent because they contain a gray-and-white PNG checkerboard, but are actually flat RGB images with no usable alpha channel. It detects the painted checker pattern, reconstructs foreground edges, recovers enclosed transparent holes, and writes a genuine RGBA PNG.
+
+> This is not a general image-format converter. The primary job is to recover real transparency from fake checkerboard backgrounds embedded in PNG, JPEG, or WebP image pixels.
+
+The input may already have a `.png` extension and still be fake: PNG is a file format, not proof that transparency exists. A flattened PNG often has mode `RGB` and the checkerboard is ordinary visible pixel data. The output from `truepng` has mode `RGBA` and a verified, used alpha channel.
+
+It provides an on-demand CLI and a standard MCP stdio server for macOS. It never installs a daemon, HTTP server, login item, or background service.
 
 ![Synthetic checkerboard recovery comparison](docs/demo-comparison.png)
 
 ## Why this exists
 
-Fake checkerboard transparency is different from ordinary background removal. The checker route detects the grid period, colors, origin, and parity, then reconstructs transparency against the expected checker color. Enclosed regions are classified with parity coverage, size, robust border error, and periodic fit so genuine holes become transparent while white foreground remains intact.
+Image previews, generated assets, screenshots, and some download sites may flatten an originally transparent asset onto a visible checkerboard before saving it. A conventional background remover treats this as a generic segmentation problem and may damage colors, pixel-art edges, white foreground details, or holes inside map pins and rings.
+
+`truepng` treats the checkerboard as a known compositing pattern. It detects the grid period, colors, origin, and parity, then reconstructs transparency against the expected checker color. Enclosed regions are classified with parity coverage, size, density, robust border error, and periodic fit so genuine holes become transparent while white foreground remains intact.
 
 The design is derived from the MIT-licensed `image_tools_mcp` `v1.3.0` checker reconstruction. See [UPSTREAM.md](UPSTREAM.md).
 
 ## Features
 
 - Deterministic fake-checkerboard detection and removal
+- Genuine RGBA PNG output from flattened RGB checkerboard images
 - Hole-aware recovery for rings, map pins, frames, and glyph counters
 - White and light foreground preservation
 - Existing-alpha sanitization with hidden RGB cleanup
@@ -48,6 +57,36 @@ TRUEPNG_INSTALL_AI=1 ./install.sh
 ```
 
 The executable is installed at `~/.local/bin/truepng`, support files at `~/.local/share/truepng-mcp`, and models at `~/.cache/truepng-mcp`. Models download only on their first AI use. No CUDA packages are installed and the system Python environment is not modified.
+
+## Add to an MCP client
+
+After running `./install.sh`, add the installed stdio server globally with one command.
+
+### Codex
+
+```sh
+codex mcp add true-png -- "$HOME/.local/bin/truepng" mcp
+```
+
+Confirm the entry:
+
+```sh
+codex mcp get true-png
+```
+
+### Claude Code
+
+```sh
+claude mcp add --scope user --transport stdio true-png -- "$HOME/.local/bin/truepng" mcp
+```
+
+Confirm the entry:
+
+```sh
+claude mcp get true-png
+```
+
+Restart an already-open client session if the tools do not appear immediately.
 
 ## CLI
 
@@ -119,12 +158,14 @@ The server also exposes `inspect_image_transparency` and `verify_true_png`.
 
 | Mode | Behavior | Model loaded |
 | --- | --- | --- |
-| `auto` | Preserve used alpha, detect checkerboard, otherwise use AI | Only if needed |
+| `auto` | Preserve used alpha, recover fake checkerboard, otherwise use optional AI fallback | Only if needed |
 | `checker` | Require deterministic checkerboard recovery | No |
 | `sanitize` | Preserve alpha and clear hidden RGB | No |
 | `ai` | Force background-removal fallback | Yes |
 
 The default AI model is `birefnet-general`. `birefnet-general-lite`, `isnet-anime`, and other safe rembg model identifiers can be selected with `--model`.
+
+The AI route is a fallback for inputs that are not fake-checkerboard images. It is not the defining feature of this project. Checker recovery remains deterministic, lighter, and better suited to the core use case.
 
 ## Resource usage
 
@@ -166,6 +207,21 @@ uv build
 
 See [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Releases
+
+Version tags create GitHub Releases automatically:
+
+```sh
+git tag -a v1.0.0 -m "truepng-mcp v1.0.0"
+git push origin v1.0.0
+```
+
+The release workflow runs the test suite, builds the package, and attaches:
+
+- `truepng_mcp-1.0.0-py3-none-any.whl`
+- `truepng_mcp-1.0.0.tar.gz`
+- GitHub-generated source code archives in ZIP and TAR.GZ formats
+
 ## Security
 
 Path values are normalized and never interpolated into shell commands. Same-file writes and symlink outputs are rejected. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
@@ -173,4 +229,3 @@ Path values are normalized and never interpolated into shell commands. Same-file
 ## License
 
 MIT. See [LICENSE](LICENSE) and [UPSTREAM.md](UPSTREAM.md).
-
