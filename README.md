@@ -88,6 +88,20 @@ claude mcp get true-png
 
 Restart an already-open client session if the tools do not appear immediately.
 
+### ChatGPT Work
+
+After connecting `true-png` to ChatGPT Work as an MCP server, you can give it an instruction such as:
+
+> When you generate or receive an image, save it locally if necessary and use the `true-png` `image_to_true_png` tool to remove its background. Return the resulting transparent PNG in the chat and tell me its file path.
+
+This lets ChatGPT Work generate an image and then remove its background in the same conversation. The `true-png` tool returns a real RGBA PNG with transparency. For non-checkerboard images, install the optional AI fallback and ask ChatGPT Work to use background-removal mode when needed:
+
+```sh
+TRUEPNG_INSTALL_AI=1 ./install.sh
+```
+
+The MCP server must be configured in ChatGPT Work before it can call the tool. The exact connection screen and server configuration format may vary by ChatGPT Work version; use the same installed command shown in the MCP configuration below.
+
 ## CLI
 
 ```sh
